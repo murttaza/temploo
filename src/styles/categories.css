@@ -1,0 +1,21 @@
+/* ============================================================
+   Per-category color overrides
+   Categories are grouped into 3 brand-secondary buckets so the
+   site reads as one cohesive brand rather than 10 random colors.
+     - Practices / clinical / professional → sage
+     - Hospitality / warmth / lifestyle    → peach
+     - Educational / personal              → lavender
+   ============================================================ */
+
+[data-category='dental']      { --cat-current: var(--sage);     --cat-current-soft: var(--sage-soft); }
+[data-category='doctors']     { --cat-current: var(--sage);     --cat-current-soft: var(--sage-soft); }
+[data-category='legal']       { --cat-current: var(--sage);     --cat-current-soft: var(--sage-soft); }
+[data-category='aesthetics']  { --cat-current: var(--sage);     --cat-current-soft: var(--sage-soft); }
+
+[data-category='beauty']      { --cat-current: var(--peach);    --cat-current-soft: var(--peach-soft); }
+[data-category='cancer']      { --cat-current: var(--peach);    --cat-current-soft: var(--peach-soft); }
+[data-category='restaurants'] { --cat-current: var(--peach);    --cat-current-soft: var(--peach-soft); }
+[data-category='wedding']     { --cat-current: var(--peach);    --cat-current-soft: var(--peach-soft); }
+
+[data-category='students']    { --cat-current: var(--lavender); --cat-current-soft: var(--lavender-soft); }
+[data-category='teachers']    { --cat-current: var(--lavender); --cat-current-soft: var(--lavender-soft); }

@@ -1,0 +1,208 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  template: CollectionEntry<'templates'>;
+  showCategoryBadge?: boolean;
+  index?: number;
+}
+
+const { template, showCategoryBadge = true, index = 0 } = Astro.props;
+const { data, id } = template;
+
+const slug = id.split('/').pop()?.replace(/\.md$/, '') ?? '';
+const href = `/templates/${data.category}/${slug}`;
+
+const formatLabel = data.format.toUpperCase();
+const meta = [formatLabel, data.page_count ? `${data.page_count} pages` : null, data.dimensions]
+  .filter(Boolean)
+  .join(' · ');
+---
+
+<a
+  class="template-card"
+  href={href}
+  data-category={data.category}
+  data-tilt
+  style={`view-transition-name: tpl-${slug};`}
+>
+  <div class="template-card__media">
+    <img
+      src={data.thumbnail}
+      alt={data.title}
+      loading={index < 3 ? 'eager' : 'lazy'}
+      decoding="async"
+      width="600"
+      height="450"
+    />
+    <span class="template-card__quickview">View →</span>
+  </div>
+  <div class="template-card__body">
+    {
+      showCategoryBadge && (
+        <span class="pill template-card__badge">
+          <span class="template-card__badge-dot" /> {data.category}
+        </span>
+      )
+    }
+    <h3 class="h3 template-card__title">{data.title}</h3>
+    <p class="small template-card__meta">{meta}</p>
+    {data.price !== undefined && (
+      <p class="template-card__price">${data.price}</p>
+    )}
+  </div>
+</a>
+
+<style>
+  .template-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform 350ms var(--ease-out-quart),
+      box-shadow 350ms var(--ease-out-quart),
+      background-color var(--dur-base) var(--ease-out-quart);
+    transform-style: preserve-3d;
+    will-change: transform;
+    color: var(--text);
+    position: relative;
+    isolation: isolate;
+  }
+
+  .template-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--cat-current);
+    opacity: 0;
+    border-radius: inherit;
+    transition: opacity var(--dur-base) var(--ease-out-quart);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .template-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .template-card:hover::before {
+    opacity: 0.08;
+  }
+
+  .template-card__media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--bg-blob);
+    position: relative;
+  }
+
+  .template-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 700ms var(--ease-out-quart);
+  }
+
+  .template-card:hover .template-card__media img {
+    transform: scale(1.04);
+  }
+
+  .template-card__quickview {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    background: var(--text);
+    color: var(--bg);
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    transform: scale(0.8) translateY(8px);
+    transition: opacity 220ms var(--ease-spring),
+      transform 220ms var(--ease-spring);
+  }
+
+  .template-card:hover .template-card__quickview {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  .template-card__body {
+    padding: 18px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .template-card__badge {
+    align-self: flex-start;
+    background: color-mix(in srgb, var(--cat-current) 15%, transparent);
+    color: var(--text);
+  }
+
+  .template-card__badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cat-current);
+  }
+
+  .template-card__title {
+    margin-top: 4px;
+  }
+
+  .template-card__meta {
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+
+  .template-card__price {
+    margin-top: 4px;
+    font-family: var(--font-body);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+</style>
+
+<script>
+  function bindTilt() {
+    const cards = document.querySelectorAll<HTMLElement>('[data-tilt]');
+    if (!cards.length) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    cards.forEach((card) => {
+      let raf = 0;
+
+      const onMove = (e: MouseEvent) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          card.style.transform = `translateY(-6px) perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`;
+        });
+      };
+
+      const onLeave = () => {
+        cancelAnimationFrame(raf);
+        card.style.transform = '';
+      };
+
+      card.addEventListener('mousemove', onMove);
+      card.addEventListener('mouseleave', onLeave);
+    });
+  }
+
+  bindTilt();
+  document.addEventListener('astro:after-swap', bindTilt);
+</script>

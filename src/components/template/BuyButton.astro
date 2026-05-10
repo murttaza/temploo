@@ -1,0 +1,41 @@
+---
+interface Props {
+  etsyUrl?: string;
+  price?: number;
+  currency?: string;
+}
+
+const { etsyUrl, price, currency = 'USD' } = Astro.props;
+const symbol = currency === 'USD' ? '$' : `${currency} `;
+---
+
+{
+  etsyUrl ? (
+    <a
+      href={etsyUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn btn--primary btn--full buy-btn"
+    >
+      <span>Get this template</span>
+      {price !== undefined && <span class="buy-btn__price">{symbol}{price}</span>}
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M3 13L13 3M13 3H6M13 3V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+  ) : (
+    <button class="btn btn--ghost btn--full" disabled>Coming soon</button>
+  )
+}
+
+<style>
+  .buy-btn {
+    gap: var(--space-3);
+  }
+  .buy-btn__price {
+    margin-left: auto;
+    margin-right: var(--space-2);
+    opacity: 0.85;
+    font-weight: 700;
+  }
+</style>

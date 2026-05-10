@@ -1,0 +1,192 @@
+---
+import { CATEGORIES, CATEGORY_LABELS } from '../content.config';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__col site-footer__col--brand">
+      <a href="/" aria-label="Temploo home" class="site-footer__brand">
+        <img src="/logo.png" alt="Temploo" class="site-footer__logo" width="220" height="78" />
+      </a>
+      <p class="small site-footer__sub">
+        Templates that make the boring stuff less painful.
+      </p>
+      <a
+        href="https://www.etsy.com/ca/shop/StratosStudios"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="site-footer__link site-footer__link--accent"
+      >
+        Visit our Etsy shop →
+      </a>
+    </div>
+
+    <div class="site-footer__col">
+      <h4 class="site-footer__heading">Practices</h4>
+      <ul class="site-footer__list">
+        <li><a href="/templates/dental" class="site-footer__link">Dental Clinics</a></li>
+        <li><a href="/templates/doctors" class="site-footer__link">Doctors</a></li>
+        <li><a href="/templates/legal" class="site-footer__link">Legal</a></li>
+        <li><a href="/templates/aesthetics" class="site-footer__link">Aesthetics</a></li>
+        <li><a href="/templates/cancer" class="site-footer__link">Cancer Clinics</a></li>
+      </ul>
+    </div>
+
+    <div class="site-footer__col">
+      <h4 class="site-footer__heading">Lifestyle</h4>
+      <ul class="site-footer__list">
+        <li><a href="/templates/beauty" class="site-footer__link">Beauty Salons</a></li>
+        <li><a href="/templates/restaurants" class="site-footer__link">Restaurants</a></li>
+        <li><a href="/templates/wedding" class="site-footer__link">Wedding</a></li>
+        <li><a href="/templates/students" class="site-footer__link">Students</a></li>
+        <li><a href="/templates/teachers" class="site-footer__link">Teachers</a></li>
+      </ul>
+    </div>
+
+    <div class="site-footer__col">
+      <h4 class="site-footer__heading">Temploo</h4>
+      <ul class="site-footer__list">
+        <li><a href="/templates" class="site-footer__link">Browse all</a></li>
+        <li><a href="/about" class="site-footer__link">About</a></li>
+        <li>
+          <a
+            href="https://www.etsy.com/ca/shop/StratosStudios"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="site-footer__link"
+          >
+            Etsy shop
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="site-footer__bottom">
+    <p class="small site-footer__copy">© {year} Temploo. All templates, all yours.</p>
+    <p class="small site-footer__tag">Templates with taste.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--text);
+    color: var(--bg);
+    padding: var(--space-9) 0 0;
+    margin-top: var(--space-8);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .site-footer__inner {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: var(--space-6);
+    padding-bottom: var(--space-8);
+  }
+
+  .site-footer__col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .site-footer__col--brand {
+    gap: var(--space-4);
+    max-width: 320px;
+  }
+
+  .site-footer__brand {
+    display: inline-block;
+  }
+
+  .site-footer__logo {
+    height: 56px;
+    width: auto;
+    /* Logo PNG is on cream — give it a soft cream chip on dark footer */
+    background: var(--bg);
+    padding: 10px 16px;
+    border-radius: 14px;
+  }
+
+  .site-footer__sub {
+    color: rgba(250, 245, 236, 0.65);
+    line-height: 1.5;
+  }
+
+  .site-footer__heading {
+    font-family: var(--font-body);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 12px;
+    color: rgba(250, 245, 236, 0.5);
+    margin-bottom: var(--space-2);
+  }
+
+  .site-footer__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .site-footer__link {
+    color: rgba(250, 245, 236, 0.85);
+    transition: color var(--dur-fast) var(--ease-out-quart);
+    font-size: 14px;
+  }
+
+  .site-footer__link:hover {
+    color: var(--peach);
+  }
+
+  .site-footer__link--accent {
+    margin-top: var(--space-2);
+    color: var(--peach);
+    font-weight: 500;
+  }
+
+  .site-footer__bottom {
+    padding: var(--space-5) var(--container-pad);
+    border-top: 1px solid rgba(250, 245, 236, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .site-footer__copy,
+  .site-footer__tag {
+    color: rgba(250, 245, 236, 0.5);
+  }
+
+  .site-footer__tag {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  @media (max-width: 900px) {
+    .site-footer__inner {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-6);
+    }
+    .site-footer__col--brand {
+      grid-column: 1 / -1;
+      max-width: none;
+    }
+    .site-footer__bottom {
+      flex-direction: column;
+      gap: var(--space-2);
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .site-footer__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

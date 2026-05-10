@@ -1,0 +1,296 @@
+---
+const cycle = [
+  'a clinic',
+  'a salon',
+  'a restaurant',
+  'a classroom',
+  'a wedding',
+  'a law firm',
+];
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero__inner">
+    <div class="hero__copy">
+      <p class="badge hero__eyebrow">
+        <span class="hero__eyebrow-dot"></span>
+        Templates with taste
+      </p>
+      <h1 id="hero-title" class="h-display hero__title">
+        Templates that make running
+        <span class="hero__cycle" aria-live="polite">
+          {
+            cycle.map((word, i) => (
+              <span class:list={['hero__word', i === 0 && 'is-active']} data-cycle-word>
+                <span class="hero__word-strike" />
+                {word}
+              </span>
+            ))
+          }
+        </span>
+        <span class="hero__title-rest">less painful.</span>
+      </h1>
+
+      <p class="body-lg hero__sub">
+        Clean, editable Canva templates and PDFs for practices, students,
+        restaurants, weddings — everyday admin that doesn't have to look like
+        admin.
+      </p>
+
+      <div class="hero__cta row gap-3">
+        <a href="/templates" class="btn btn--primary">Browse templates</a>
+        <a href="/templates/dental" class="btn btn--ghost">See what's new →</a>
+      </div>
+    </div>
+
+    <div class="hero__visual" aria-hidden="true">
+      <div class="hero__blob"></div>
+      <div class="hero__stack">
+        <div class="hero__card hero__card--1" style="--tint: var(--sage);">
+          <div class="hero__card-row" style="width: 60%;"></div>
+          <div class="hero__card-row" style="width: 80%;"></div>
+          <div class="hero__card-row" style="width: 45%;"></div>
+          <div class="hero__card-thumb"></div>
+        </div>
+        <div class="hero__card hero__card--2" style="--tint: var(--lavender);">
+          <div class="hero__card-row" style="width: 70%;"></div>
+          <div class="hero__card-row" style="width: 50%;"></div>
+          <div class="hero__card-thumb"></div>
+          <div class="hero__card-row" style="width: 40%;"></div>
+        </div>
+        <div class="hero__card hero__card--3" style="--tint: var(--peach);">
+          <div class="hero__card-thumb hero__card-thumb--lg"></div>
+          <div class="hero__card-row" style="width: 90%;"></div>
+          <div class="hero__card-row" style="width: 65%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: var(--space-9) var(--space-10);
+    overflow: hidden;
+  }
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-4);
+  }
+
+  .hero__eyebrow-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--peach);
+  }
+
+  .hero__title {
+    margin: 0 0 var(--space-5);
+    color: var(--text);
+  }
+
+  .hero__title-rest {
+    display: inline;
+  }
+
+  .hero__cycle {
+    position: relative;
+    display: inline-block;
+    height: 1em;
+    line-height: 1;
+    vertical-align: baseline;
+    overflow: visible;
+    color: var(--peach);
+  }
+
+  /* Reserve the slot width using the longest cycle word, so the surrounding
+     headline never reflows. Words inside are centered within the slot. */
+  .hero__cycle::before {
+    content: 'a restaurant';
+    visibility: hidden;
+    display: inline-block;
+    font-style: italic;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .hero__word {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    white-space: nowrap;
+    color: var(--peach);
+    opacity: 0;
+    transform: translate(-50%, 40%);
+    pointer-events: none;
+    font-style: italic;
+    font-weight: 500;
+    transition: opacity 320ms var(--ease-out-quart),
+      transform 320ms var(--ease-out-quart);
+  }
+
+  .hero__word.is-active {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .hero__word-strike {
+    position: absolute;
+    top: 52%;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--text);
+    opacity: 0.85;
+    transform: scaleX(0) translateY(-50%);
+    transform-origin: left center;
+    border-radius: 2px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .hero__word.is-active .hero__word-strike {
+    animation: strike-through-centered 360ms 220ms var(--ease-out-quart) forwards;
+  }
+
+  @keyframes strike-through-centered {
+    from { transform: scaleX(0) translateY(-50%); }
+    to   { transform: scaleX(1) translateY(-50%); }
+  }
+
+  .hero__sub {
+    max-width: 560px;
+    margin: 0 0 var(--space-6);
+  }
+
+  .hero__visual {
+    position: relative;
+    aspect-ratio: 1 / 1.05;
+    width: 100%;
+  }
+
+  .hero__blob {
+    position: absolute;
+    inset: 8% -10% 0 -5%;
+    background: radial-gradient(60% 60% at 60% 40%, var(--bg-toasted), transparent 70%);
+    border-radius: 60% 40% 55% 45%;
+    z-index: 0;
+  }
+
+  .hero__stack {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .hero__card {
+    position: absolute;
+    width: 56%;
+    aspect-ratio: 3 / 4;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 6px solid var(--tint);
+    animation: float-drift 4s ease-in-out infinite;
+  }
+
+  .hero__card-row {
+    height: 8px;
+    background: linear-gradient(90deg, var(--bg-blob), var(--border));
+    border-radius: 4px;
+  }
+
+  .hero__card-thumb {
+    flex: 1;
+    background: color-mix(in srgb, var(--tint) 30%, var(--bg-blob));
+    border-radius: var(--radius-md);
+  }
+
+  .hero__card-thumb--lg {
+    flex: 1.4;
+  }
+
+  .hero__card--1 {
+    --rot: -8deg;
+    top: 4%;
+    left: 0;
+    transform: rotate(-8deg);
+    animation-delay: 0s;
+    z-index: 2;
+  }
+  .hero__card--2 {
+    --rot: 6deg;
+    top: 16%;
+    right: 4%;
+    transform: rotate(6deg);
+    animation-delay: 0.6s;
+    z-index: 3;
+  }
+  .hero__card--3 {
+    --rot: -3deg;
+    bottom: 0;
+    left: 22%;
+    transform: rotate(-3deg);
+    animation-delay: 1.2s;
+    z-index: 4;
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      padding-block: var(--space-7) var(--space-8);
+    }
+    .hero__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-7);
+    }
+    .hero__visual {
+      max-width: 480px;
+      margin-inline: auto;
+    }
+  }
+</style>
+
+<script>
+  function bindWordCycle() {
+    const words = document.querySelectorAll<HTMLElement>('[data-cycle-word]');
+    if (words.length < 2) return;
+    let i = 0;
+    const interval = 2400;
+
+    const tick = () => {
+      const prev = words[i];
+      i = (i + 1) % words.length;
+      const next = words[i] as HTMLElement;
+      prev.classList.remove('is-active');
+      next.classList.add('is-active');
+      const strike = next.querySelector<HTMLElement>('.hero__word-strike');
+      if (strike) {
+        strike.style.animation = 'none';
+        strike.offsetWidth;
+        strike.style.animation = '';
+      }
+    };
+
+    setInterval(tick, interval);
+  }
+
+  bindWordCycle();
+  document.addEventListener('astro:after-swap', bindWordCycle);
+</script>

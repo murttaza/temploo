@@ -1,0 +1,84 @@
+/* ============================================================
+   Temploo typography — Brand v1
+   Fraunces (display, SemiBold) + Inter (body)
+   ============================================================ */
+
+html {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-relaxed);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.h1,
+.h-display {
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  font-variation-settings: 'opsz' 144, 'SOFT' 30, 'WONK' 0;
+  line-height: var(--lh-snug);
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--text);
+}
+
+.h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  font-variation-settings: 'opsz' 144, 'SOFT' 30, 'WONK' 0;
+  line-height: var(--lh-snug);
+  letter-spacing: -0.015em;
+  margin: 0;
+  color: var(--text);
+}
+
+.h2--italic {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.h3 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  font-variation-settings: 'opsz' 28;
+  line-height: var(--lh-normal);
+  letter-spacing: -0.005em;
+  margin: 0;
+  color: var(--text);
+}
+
+.body-lg {
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-relaxed);
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.small {
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.badge {
+  font-family: var(--font-body);
+  font-size: var(--fs-badge);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
+.numeral {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variation-settings: 'opsz' 144;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}

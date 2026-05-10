@@ -1,0 +1,162 @@
+---
+
+---
+
+<section class="newsletter section" aria-labelledby="news-title">
+  <div class="container">
+    <div class="newsletter__panel" data-reveal>
+      <div class="newsletter__copy">
+        <span class="badge text-secondary">Newsletter</span>
+        <h2 class="h2 h2--italic" id="news-title">
+          New templates drop weekly. <br />Be first to know.
+        </h2>
+        <p class="body-lg">
+          One short email, one link to the new drops, zero spam. Unsubscribe anytime.
+        </p>
+      </div>
+
+      <form class="newsletter__form" data-newsletter>
+        <label class="sr-only" for="news-email">Email</label>
+        <input
+          id="news-email"
+          name="email"
+          type="email"
+          required
+          placeholder="you@yourdomain.com"
+          autocomplete="email"
+          class="newsletter__input"
+        />
+        <button type="submit" class="btn btn--primary newsletter__btn">
+          Notify me
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .newsletter__panel {
+    background: var(--bg-toasted);
+    border-radius: var(--radius-xl);
+    padding: clamp(40px, 6vw, 80px);
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: var(--space-7);
+    align-items: center;
+  }
+
+  .newsletter__copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .newsletter__form {
+    display: flex;
+    gap: var(--space-3);
+    background: var(--surface);
+    padding: 8px;
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+    position: relative;
+  }
+
+  .newsletter__input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 14px 18px;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .newsletter__input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .newsletter__btn {
+    flex-shrink: 0;
+  }
+
+  .newsletter__form.is-success {
+    justify-content: center;
+  }
+
+  .newsletter__form.is-success .newsletter__input,
+  .newsletter__form.is-success .newsletter__btn {
+    visibility: hidden;
+  }
+
+  .newsletter__form.is-success::after {
+    content: 'You\2019re on the list.';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 20px;
+    color: var(--text);
+  }
+
+  @media (max-width: 900px) {
+    .newsletter__panel {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  function bindNewsletter() {
+    const form = document.querySelector<HTMLFormElement>('[data-newsletter]');
+    if (!form) return;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const btn = form.querySelector<HTMLElement>('.newsletter__btn');
+      if (btn) {
+        const rect = btn.getBoundingClientRect();
+        burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+      form.classList.add('is-success');
+      form.reset();
+    });
+  }
+
+  function burst(x: number, y: number) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['#E99A7A', '#8FA08B', '#B9A7D8', '#F1B36D', '#10213B'];
+    const layer = document.createElement('div');
+    layer.className = 'tp-confetti-layer';
+    layer.style.position = 'fixed';
+    layer.style.inset = '0';
+    layer.style.pointerEvents = 'none';
+    layer.style.zIndex = '300';
+    document.body.appendChild(layer);
+
+    for (let i = 0; i < 18; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'tp-confetti';
+      const angle = (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
+      const dist = 100 + Math.random() * 80;
+      const tx = Math.cos(angle) * dist;
+      const ty = Math.sin(angle) * dist;
+      piece.style.position = 'absolute';
+      piece.style.left = `${x}px`;
+      piece.style.top = `${y}px`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.setProperty('--tx', `${tx}px`);
+      piece.style.setProperty('--ty', `${ty}px`);
+      piece.style.setProperty('--rot', `${(Math.random() - 0.5) * 720}deg`);
+      layer.appendChild(piece);
+    }
+
+    setTimeout(() => layer.remove(), 1500);
+  }
+
+  bindNewsletter();
+  document.addEventListener('astro:after-swap', bindNewsletter);
+</script>

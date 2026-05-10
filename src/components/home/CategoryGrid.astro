@@ -1,0 +1,167 @@
+---
+import { CATEGORIES, CATEGORY_LABELS } from '../../content.config';
+
+const ICONS: Record<string, string> = {
+  dental: '🦷',
+  beauty: '💅',
+  aesthetics: '✨',
+  doctors: '🩺',
+  cancer: '🎗️',
+  legal: '⚖️',
+  restaurants: '🍴',
+  students: '📓',
+  teachers: '🍎',
+  wedding: '💍',
+};
+---
+
+<section class="cat-grid section" aria-labelledby="cat-title">
+  <div class="container">
+    <header class="cat-grid__head" data-reveal>
+      <span class="badge text-secondary">Browse</span>
+      <h2 class="h2 h2--italic" id="cat-title">Every industry. One place.</h2>
+      <p class="body-lg cat-grid__sub">
+        Pick your category, find a template that fits, and get back to running
+        your business.
+      </p>
+    </header>
+
+    <ul class="cat-grid__list" data-reveal-stagger>
+      {
+        CATEGORIES.map((cat) => (
+          <li>
+            <a
+              href={`/templates/${cat}`}
+              class="category-card"
+              data-category={cat}
+              style={`view-transition-name: cat-${cat};`}
+            >
+              <span class="category-card__tab" aria-hidden="true"></span>
+              <div class="category-card__body">
+                <span class="category-card__icon" aria-hidden="true">{ICONS[cat]}</span>
+                <span class="category-card__label">{CATEGORY_LABELS[cat]}</span>
+                <span class="small category-card__cta">View →</span>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cat-grid__head {
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto var(--space-7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .cat-grid__sub {
+    max-width: 520px;
+    margin-top: var(--space-2);
+  }
+
+  .cat-grid__list {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--space-4);
+  }
+
+  .category-card {
+    display: block;
+    position: relative;
+    aspect-ratio: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: transform var(--dur-base) var(--ease-spring),
+      box-shadow var(--dur-base) var(--ease-out-quart),
+      border-color var(--dur-base) var(--ease-out-quart);
+    will-change: transform;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .category-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--cat-current);
+  }
+
+  .category-card__tab {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background: var(--cat-current);
+    transition: height var(--dur-base) var(--ease-out-quart);
+  }
+
+  .category-card:hover .category-card__tab {
+    height: 16px;
+  }
+
+  .category-card__body {
+    position: absolute;
+    inset: 10px 0 0 0;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .category-card__icon {
+    font-size: 28px;
+    line-height: 1;
+    align-self: flex-end;
+    transition: transform var(--dur-base) var(--ease-spring);
+  }
+
+  .category-card:hover .category-card__icon {
+    transform: scale(1.18) rotate(-6deg);
+  }
+
+  .category-card__label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--text);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .category-card__cta {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 4px;
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity var(--dur-base) var(--ease-out-quart),
+      transform var(--dur-base) var(--ease-out-quart);
+  }
+
+  .category-card:hover .category-card__cta {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  @media (max-width: 1100px) {
+    .cat-grid__list {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .cat-grid__list {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-3);
+    }
+  }
+</style>

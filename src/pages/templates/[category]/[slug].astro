@@ -1,0 +1,333 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SiteNav from '../../../components/nav/SiteNav.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import BuyButton from '../../../components/template/BuyButton.astro';
+import TemplateCard from '../../../components/template/TemplateCard.astro';
+import { CATEGORY_LABELS } from '../../../content.config';
+
+export async function getStaticPaths() {
+  const all = await getCollection('templates', ({ data }) => data.status === 'available');
+  return all.map((entry) => {
+    const slug = entry.id.split('/').pop()?.replace(/\.md$/, '') ?? '';
+    return {
+      params: { category: entry.data.category, slug },
+      props: { entry, slug },
+    };
+  });
+}
+
+const { entry, slug } = Astro.props;
+const { data } = entry;
+const categoryLabel = CATEGORY_LABELS[data.category];
+
+const allInCategory = await getCollection(
+  'templates',
+  ({ data: d, id }) => d.category === data.category && d.status === 'available' && id !== entry.id
+);
+const related = allInCategory.slice(0, 3);
+
+const formatLabel = data.format.toUpperCase();
+const meta = [formatLabel, data.page_count ? `${data.page_count} pages` : null, data.dimensions]
+  .filter(Boolean)
+  .join(' · ');
+
+const galleryImages = data.gallery.length > 0 ? data.gallery : [data.thumbnail];
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  category={data.category}
+  ogImage={data.thumbnail}
+>
+  <SiteNav />
+  <main data-category={data.category}>
+    <article class="detail">
+      <div class="container">
+        <p class="small detail__crumb">
+          <a href="/templates">Templates</a>
+          <span class="detail__sep"> / </span>
+          <a href={`/templates/${data.category}`}>{categoryLabel}</a>
+        </p>
+
+        <div class="detail__layout">
+          <div class="detail__gallery" data-gallery>
+            <div
+              class="detail__primary"
+              style={`view-transition-name: tpl-${slug};`}
+            >
+              <img
+                src={galleryImages[0]}
+                alt={data.title}
+                data-gallery-main
+                width="1200"
+                height="900"
+              />
+            </div>
+            {galleryImages.length > 1 && (
+              <div class="detail__thumbs">
+                {galleryImages.map((src, i) => (
+                  <button
+                    type="button"
+                    class:list={['detail__thumb', i === 0 && 'is-active']}
+                    data-gallery-thumb={src}
+                    aria-label={`Gallery image ${i + 1}`}
+                  >
+                    <img src={src} alt="" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <aside class="detail__info">
+            <span class="pill detail__badge">
+              <span class="detail__badge-dot" /> {categoryLabel}
+            </span>
+            <h1 class="h2 detail__title">{data.title}</h1>
+            <p class="small detail__meta">{meta}</p>
+            {data.price !== undefined && (
+              <p class="detail__price">${data.price}</p>
+            )}
+            <p class="body-lg detail__description">{data.description}</p>
+
+            <BuyButton etsyUrl={data.etsy_url} price={data.price} currency={data.currency} />
+            <p class="small detail__caption center">
+              Opens on Etsy · Instant download after purchase
+            </p>
+
+            {data.tags.length > 0 && (
+              <ul class="detail__tags">
+                {data.tags.map((tag) => (
+                  <li><span class="pill detail__tag">#{tag}</span></li>
+                ))}
+              </ul>
+            )}
+          </aside>
+        </div>
+      </div>
+    </article>
+
+    {related.length > 0 && (
+      <section class="container related section--tight">
+        <h2 class="h3 related__title">You might also like</h2>
+        <div class="related__grid">
+          {related.map((t, i) => (
+            <TemplateCard template={t} index={i} showCategoryBadge={false} />
+          ))}
+        </div>
+      </section>
+    )}
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .detail {
+    padding: var(--space-7) 0 var(--space-9);
+  }
+
+  .detail__crumb {
+    margin-bottom: var(--space-5);
+    color: var(--text-secondary);
+  }
+
+  .detail__crumb a {
+    transition: color var(--dur-fast) var(--ease-out-quart);
+  }
+
+  .detail__crumb a:hover {
+    color: var(--text);
+  }
+
+  .detail__sep {
+    margin-inline: 6px;
+    color: var(--text-muted);
+  }
+
+  .detail__layout {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--space-7);
+    align-items: start;
+  }
+
+  .detail__gallery {
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .detail__primary {
+    background: var(--bg-blob);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+  }
+
+  .detail__primary img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter 220ms var(--ease-out-quart);
+  }
+
+  .detail__primary.is-swapping img {
+    filter: blur(10px);
+  }
+
+  .detail__thumbs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: var(--space-2);
+  }
+
+  .detail__thumb {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 2px solid transparent;
+    background: var(--bg-blob);
+    cursor: pointer;
+    padding: 0;
+    transition: border-color var(--dur-fast) var(--ease-out-quart);
+  }
+
+  .detail__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .detail__thumb.is-active {
+    border-color: var(--cat-current);
+  }
+
+  .detail__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-top: var(--space-2);
+  }
+
+  .detail__badge {
+    background: color-mix(in srgb, var(--cat-current) 16%, transparent);
+    color: var(--text);
+    align-self: flex-start;
+  }
+
+  .detail__badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cat-current);
+  }
+
+  .detail__title {
+    margin-top: var(--space-2);
+  }
+
+  .detail__meta {
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+
+  .detail__price {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-block: var(--space-2);
+  }
+
+  .detail__description {
+    margin-bottom: var(--space-3);
+  }
+
+  .detail__caption {
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin-top: -4px;
+  }
+
+  .detail__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .detail__tag {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    text-transform: lowercase;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .related {
+    padding-bottom: var(--space-9);
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-7);
+  }
+
+  .related__title {
+    margin-bottom: var(--space-5);
+  }
+
+  .related__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-5);
+  }
+
+  @media (max-width: 900px) {
+    .detail__layout {
+      grid-template-columns: 1fr;
+    }
+    .detail__gallery {
+      position: static;
+    }
+    .related__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  function bindGallery() {
+    const main = document.querySelector<HTMLImageElement>('[data-gallery-main]');
+    const primary = document.querySelector<HTMLElement>('.detail__primary');
+    const thumbs = document.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]');
+    if (!main || !primary || thumbs.length === 0) return;
+
+    thumbs.forEach((thumb) => {
+      thumb.addEventListener('click', () => {
+        const src = thumb.getAttribute('data-gallery-thumb');
+        if (!src || src === main.src) return;
+
+        thumbs.forEach((t) => t.classList.remove('is-active'));
+        thumb.classList.add('is-active');
+
+        primary.classList.add('is-swapping');
+        setTimeout(() => {
+          main.src = src;
+          requestAnimationFrame(() => {
+            primary.classList.remove('is-swapping');
+          });
+        }, 120);
+      });
+    });
+  }
+
+  bindGallery();
+  document.addEventListener('astro:after-swap', bindGallery);
+</script>

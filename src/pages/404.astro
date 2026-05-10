@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 — Wrong turn" description="That template took a wrong turn.">
+  <main class="four-oh-four">
+    <div class="four-oh-four__inner">
+      <h1 class="four-oh-four__num numeral" aria-hidden="true">
+        <span style="--drift: -12px;">4</span>
+        <span style="--drift: 0; animation-delay: 0.4s;">0</span>
+        <span style="--drift: 12px; animation-delay: 0.8s;">4</span>
+      </h1>
+      <p class="four-oh-four__title h-display">That template took a wrong turn.</p>
+      <p class="body-lg four-oh-four__sub">Let's get you back somewhere good.</p>
+      <a href="/" class="btn btn--accent">← Go home</a>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .four-oh-four {
+    min-height: 100svh;
+    background: var(--text);
+    color: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--space-7);
+  }
+
+  .four-oh-four__inner {
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .four-oh-four__num {
+    font-size: clamp(140px, 22vw, 240px);
+    line-height: 0.85;
+    color: var(--peach);
+    margin-bottom: var(--space-4);
+    display: inline-flex;
+    gap: 8px;
+    font-style: italic;
+  }
+
+  .four-oh-four__num span {
+    display: inline-block;
+    animation: drift-apart 6s ease-in-out infinite;
+  }
+
+  .four-oh-four__title {
+    color: var(--bg);
+    font-size: clamp(28px, 4.5vw, 48px);
+    line-height: 1.1;
+    margin-bottom: var(--space-2);
+  }
+
+  .four-oh-four__sub {
+    color: rgba(250, 245, 236, 0.7);
+    margin-bottom: var(--space-3);
+  }
+</style>

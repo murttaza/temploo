@@ -1,0 +1,117 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  category?: string;
+}
+
+const {
+  title = 'Temploo — Templates with taste',
+  description = 'Beautifully designed Canva and PDF templates for clinics, salons, restaurants, classrooms, weddings, and beyond.',
+  ogImage = '/og-default.jpg',
+  category,
+} = Astro.props;
+
+const fullTitle = title.includes('Temploo') ? title : `${title} — Temploo`;
+---
+
+<!doctype html>
+<html lang="en" data-category={category}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,30..100;1,9..144,400..700,30..100&family=Inter:wght@400;500;600;700&display=swap"
+    />
+
+    <ClientRouter />
+  </head>
+  <body class="paper-grain">
+    <slot />
+
+    <style is:global>
+      .tp-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        border: 1px solid #1a1208;
+        pointer-events: none;
+        z-index: var(--z-cursor);
+        mix-blend-mode: difference;
+        transition: width 200ms var(--ease-spring),
+          height 200ms var(--ease-spring),
+          background 200ms var(--ease-out-quart);
+        will-change: transform;
+      }
+
+      .tp-cursor--active {
+        width: 36px;
+        height: 36px;
+        background: #fff;
+        border-color: #fff;
+      }
+
+      .tp-confetti-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: var(--z-page-transition);
+        overflow: hidden;
+      }
+
+      .tp-confetti {
+        position: absolute;
+        width: 10px;
+        height: 14px;
+        border-radius: 2px;
+        animation: confetti-burst 1.4s var(--ease-out-quart) forwards;
+        will-change: transform, opacity;
+      }
+    </style>
+
+    <script>
+      import { initSmoothScroll } from '../scripts/smooth-scroll';
+      import { initRevealAnimations, refreshScrollTriggers } from '../scripts/scroll-animations';
+      import { initCursor } from '../scripts/cursor';
+      import { initEasterEgg } from '../scripts/easter-egg';
+
+      function setup() {
+        initSmoothScroll();
+        initRevealAnimations();
+        initCursor();
+        initEasterEgg();
+      }
+
+      setup();
+
+      document.addEventListener('astro:after-swap', () => {
+        initSmoothScroll();
+        initRevealAnimations();
+        refreshScrollTriggers();
+      });
+    </script>
+  </body>
+</html>

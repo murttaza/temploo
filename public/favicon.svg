@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#FAF5EC"/>
+  <!-- Document shape (peach) -->
+  <path d="M16 14 H40 L48 22 V50 a4 4 0 0 1 -4 4 H16 a4 4 0 0 1 -4 -4 V18 a4 4 0 0 1 4 -4 z" fill="#E99A7A"/>
+  <path d="M40 14 V20 a2 2 0 0 0 2 2 H48" fill="none" stroke="#FAF5EC" stroke-width="2" stroke-linejoin="round"/>
+  <!-- "oo" mark in navy -->
+  <circle cx="24" cy="36" r="4.5" fill="none" stroke="#10213B" stroke-width="2.6"/>
+  <circle cx="36" cy="36" r="4.5" fill="none" stroke="#10213B" stroke-width="2.6"/>
+  <line x1="20" y1="46" x2="40" y2="46" stroke="#10213B" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+</svg>

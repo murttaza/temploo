@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteNav from '../components/nav/SiteNav.astro';
+import HeroWordCycle from '../components/home/HeroWordCycle.astro';
+import CategoryGrid from '../components/home/CategoryGrid.astro';
+import FeaturedGrid from '../components/home/FeaturedGrid.astro';
+import HowItWorks from '../components/home/HowItWorks.astro';
+import Newsletter from '../components/home/Newsletter.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+const all = await getCollection('templates', ({ data }) => data.status === 'available');
+
+const featured = all
+  .filter((t) => t.data.featured)
+  .sort((a, b) => +new Date(b.data.publishedAt) - +new Date(a.data.publishedAt))
+  .slice(0, 6);
+---
+
+<BaseLayout
+  title="Temploo — Templates with taste"
+  description="Beautifully designed Canva templates and PDFs for clinics, salons, restaurants, classrooms, weddings, and beyond."
+>
+  <SiteNav />
+  <main>
+    <HeroWordCycle />
+    <CategoryGrid />
+    <FeaturedGrid templates={featured} />
+    <HowItWorks />
+    <Newsletter />
+  </main>
+  <SiteFooter />
+</BaseLayout>

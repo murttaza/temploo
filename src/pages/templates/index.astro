@@ -1,0 +1,125 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteNav from '../../components/nav/SiteNav.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import TemplateCard from '../../components/template/TemplateCard.astro';
+import { CATEGORIES, CATEGORY_LABELS } from '../../content.config';
+
+const all = await getCollection('templates', ({ data }) => data.status === 'available');
+all.sort((a, b) => +new Date(b.data.publishedAt) - +new Date(a.data.publishedAt));
+
+const counts = Object.fromEntries(
+  CATEGORIES.map((c) => [c, all.filter((t) => t.data.category === c).length])
+) as Record<string, number>;
+---
+
+<BaseLayout title="Browse all templates — Temploo">
+  <SiteNav />
+  <main>
+    <section class="browse-hero">
+      <div class="container">
+        <p class="badge text-secondary">Browse</p>
+        <h1 class="h-display">Every template, all in one place.</h1>
+        <p class="body-lg browse-hero__sub">
+          {all.length} templates and counting — across {CATEGORIES.length} industries.
+        </p>
+      </div>
+    </section>
+
+    <section class="container">
+      <ul class="browse-cats">
+        {CATEGORIES.map((cat) => (
+          <li>
+            <a href={`/templates/${cat}`} data-category={cat} class="browse-cats__pill">
+              <span class="browse-cats__dot" />
+              {CATEGORY_LABELS[cat]}
+              <span class="browse-cats__count">{counts[cat] ?? 0}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="browse-grid" data-reveal-stagger>
+        {all.map((template, i) => (
+          <TemplateCard template={template} index={i} />
+        ))}
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .browse-hero {
+    padding: var(--space-9) 0 var(--space-7);
+  }
+
+  .browse-hero .badge {
+    display: inline-block;
+    margin-bottom: var(--space-3);
+  }
+
+  .browse-hero__sub {
+    margin-top: var(--space-3);
+    max-width: 540px;
+  }
+
+  .browse-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-7);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .browse-cats__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    transition: background-color var(--dur-fast) var(--ease-out-quart),
+      border-color var(--dur-fast) var(--ease-out-quart),
+      transform var(--dur-fast) var(--ease-out-quart);
+  }
+
+  .browse-cats__pill:hover {
+    background: color-mix(in srgb, var(--cat-current) 12%, var(--surface));
+    border-color: var(--cat-current);
+    transform: translateY(-1px);
+  }
+
+  .browse-cats__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cat-current);
+  }
+
+  .browse-cats__count {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-left: 4px;
+  }
+
+  .browse-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-5);
+    padding-bottom: var(--space-9);
+  }
+
+  @media (max-width: 1024px) {
+    .browse-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .browse-grid { grid-template-columns: 1fr; }
+  }
+</style>
