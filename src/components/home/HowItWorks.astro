@@ -29,7 +29,7 @@ const steps = [
 
 <section class="how section" aria-labelledby="how-title">
   <div class="container">
-    <header class="how__head" data-reveal>
+    <header class="how__head">
       <span class="badge text-secondary">How it works</span>
       <h2 class="h2 h2--italic" id="how-title">From browse to brand-new in minutes.</h2>
     </header>
@@ -43,13 +43,13 @@ const steps = [
           stroke-width="1.5"
           stroke-dasharray="6 8"
           stroke-linecap="round"
-          data-draw-line
+         
         />
       </svg>
 
       {
         steps.map((step) => (
-          <article class="how__step" data-reveal>
+          <article class="how__step">
             <span class="how__num numeral" style={`color: ${step.color};`}>{step.n}</span>
             <h3 class="h3 how__title">{step.title}</h3>
             <p class="small how__body">{step.body}</p>

@@ -11,10 +11,13 @@ import SiteFooter from '../components/SiteFooter.astro';
 
 const all = await getCollection('templates', ({ data }) => data.status === 'available');
 
+// Show the 8 most recent templates — fills a clean 4x2 grid on desktop.
+// Featured flag is no longer used as a filter; it just controls which
+// template surfaces as the showcase preview thumbnail per category.
 const featured = all
-  .filter((t) => t.data.featured)
+  .slice()
   .sort((a, b) => +new Date(b.data.publishedAt) - +new Date(a.data.publishedAt))
-  .slice(0, 6);
+  .slice(0, 8);
 ---
 
 <BaseLayout

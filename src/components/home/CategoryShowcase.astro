@@ -64,7 +64,7 @@ const FEATURED: Record<string, (typeof all)[number] | undefined> = Object.fromEn
 
 <section class="showcase section" aria-labelledby="showcase-title" data-showcase data-category="dental">
   <div class="container">
-    <header class="showcase__head" data-reveal>
+    <header class="showcase__head">
       <span class="badge text-secondary">Browse</span>
       <h2 class="h2 h2--italic" id="showcase-title">Every industry. One place.</h2>
       <p class="body-lg showcase__sub">
@@ -476,6 +476,7 @@ const FEATURED: Record<string, (typeof all)[number] | undefined> = Object.fromEn
   @media (max-width: 900px) {
     .showcase__pane {
       grid-template-columns: 1fr;
+      gap: var(--space-5);
     }
 
     .showcase__preview {
@@ -485,19 +486,51 @@ const FEATURED: Record<string, (typeof all)[number] | undefined> = Object.fromEn
     .showcase__frame {
       max-width: 480px;
       margin-inline: auto;
+      aspect-ratio: 16 / 11;
     }
 
+    /* Tabs wrap to multiple rows on tablet/mobile so every category is
+       visible and tappable without horizontal scroll. */
     .showcase__tabs {
+      width: 100%;
       max-width: 100%;
-      overflow-x: auto;
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
+      flex-wrap: wrap;
+      justify-content: center;
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      gap: 4px;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .showcase__tabs {
+      gap: 6px;
     }
 
-    .showcase__tabs::-webkit-scrollbar {
-      display: none;
+    .showcase__tab {
+      padding: 9px 12px;
+      font-size: 13px;
+      flex: 1 1 calc(33.333% - 6px);
+      justify-content: center;
+      min-height: 40px;
+    }
+
+    .showcase__tab-icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    .showcase__title {
+      font-size: 22px;
+    }
+
+    .showcase__list-name {
+      font-size: 15px;
+    }
+
+    .showcase__cta {
+      width: 100%;
+      justify-content: center;
     }
   }
 </style>

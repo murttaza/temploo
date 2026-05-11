@@ -43,7 +43,7 @@ const isComingSoon = templates.length === 0;
     {
       isComingSoon ? (
         <section class="container coming-soon">
-          <div class="coming-soon__inner" data-reveal>
+          <div class="coming-soon__inner">
             <div class="coming-soon__sketch" aria-hidden="true">
               <span class="coming-soon__paper" />
               <span class="coming-soon__paper coming-soon__paper--2" />
@@ -64,7 +64,7 @@ const isComingSoon = templates.length === 0;
           <div class="cat-list__head">
             <span class="small">{templates.length} templates</span>
           </div>
-          <div class="cat-list__grid" data-reveal-stagger>
+          <div class="cat-list__grid">
             {templates.map((template, i) => (
               <TemplateCard template={template} index={i} showCategoryBadge={false} />
             ))}

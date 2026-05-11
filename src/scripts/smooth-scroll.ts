@@ -1,44 +1,17 @@
-import Lenis from 'lenis';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
-
-let lenis: Lenis | null = null;
+/**
+ * Lenis smooth-scroll was removed — it was hijacking the user's native
+ * scroll feel. Native scrolling is fast, predictable, and respects the
+ * user's OS preferences. This stub stays so existing imports don't error.
+ */
 
 export function initSmoothScroll() {
-  if (lenis) {
-    lenis.destroy();
-  }
-
-  const prefersReducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches;
-
-  if (prefersReducedMotion) {
-    return;
-  }
-
-  lenis = new Lenis({
-    lerp: 0.1,
-    smoothWheel: true,
-    syncTouch: false,
-  });
-
-  lenis.on('scroll', ScrollTrigger.update);
-
-  gsap.ticker.add((time) => {
-    lenis?.raf(time * 1000);
-  });
-
-  gsap.ticker.lagSmoothing(0);
+  // intentionally empty — native scroll only
 }
 
 export function destroySmoothScroll() {
-  lenis?.destroy();
-  lenis = null;
+  // no-op
 }
 
 export function getLenis() {
-  return lenis;
+  return null;
 }

@@ -11,14 +11,14 @@ const { templates } = Astro.props;
 
 <section class="featured section" aria-labelledby="featured-title">
   <div class="container">
-    <header class="featured__head" data-reveal>
+    <header class="featured__head">
       <span class="badge text-secondary">Fresh drops</span>
       <h2 class="h2 h2--italic" id="featured-title">
-        What's making people<br /> look good right now.
+        What's making people look good right now.
       </h2>
     </header>
 
-    <div class="featured__grid" data-reveal-stagger>
+    <div class="featured__grid">
       {templates.map((template, index) => (
         <TemplateCard template={template} index={index} />
       ))}
@@ -37,17 +37,23 @@ const { templates } = Astro.props;
 
   .featured__grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: var(--space-5);
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: 1100px) {
+    .featured__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 800px) {
     .featured__grid {
       grid-template-columns: repeat(2, 1fr);
     }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 480px) {
     .featured__grid {
       grid-template-columns: 1fr;
     }

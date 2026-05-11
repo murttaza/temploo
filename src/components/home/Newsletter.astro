@@ -4,7 +4,7 @@
 
 <section class="newsletter section" aria-labelledby="news-title">
   <div class="container">
-    <div class="newsletter__panel" data-reveal>
+    <div class="newsletter__panel">
       <div class="newsletter__copy">
         <span class="badge text-secondary">Newsletter</span>
         <h2 class="h2 h2--italic" id="news-title">
@@ -105,6 +105,30 @@
   @media (max-width: 900px) {
     .newsletter__panel {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .newsletter__panel {
+      padding: 32px 24px;
+    }
+
+    .newsletter__form {
+      flex-direction: column;
+      align-items: stretch;
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      gap: 8px;
+    }
+
+    .newsletter__input {
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .newsletter__btn {
+      width: 100%;
+      padding: 14px 18px;
     }
   }
 </style>

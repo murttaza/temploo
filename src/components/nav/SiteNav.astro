@@ -5,7 +5,7 @@ const isActive = (href: string) =>
 ---
 
 <header class="site-nav" data-nav>
-  <div class="container site-nav__inner">
+  <div class="site-nav__shell">
     <a href="/" class="site-nav__brand" aria-label="Temploo home">
       <img
         src="/logo.png"
@@ -19,15 +19,27 @@ const isActive = (href: string) =>
         alt=""
         aria-hidden="true"
         class="site-nav__logo site-nav__logo--mark"
-        width="48"
-        height="48"
+        width="40"
+        height="40"
       />
     </a>
 
     <nav class="site-nav__links" aria-label="Primary">
-      <a href="/templates" class:list={['site-nav__link', isActive('/templates') && 'is-active']}>Browse</a>
-      <a href="/templates/dental" class:list={['site-nav__link', isActive('/templates/dental') && 'is-active']}>New drops</a>
-      <a href="/about" class:list={['site-nav__link', isActive('/about') && 'is-active']}>About</a>
+      <a
+        href="/templates"
+        class:list={['site-nav__link', isActive('/templates') && 'is-active']}
+        >Browse</a
+      >
+      <a
+        href="/templates/dental"
+        class:list={['site-nav__link', isActive('/templates/dental') && 'is-active']}
+        >New drops</a
+      >
+      <a
+        href="/about"
+        class:list={['site-nav__link', isActive('/about') && 'is-active']}
+        >About</a
+      >
     </nav>
 
     <div class="site-nav__actions">
@@ -38,8 +50,20 @@ const isActive = (href: string) =>
         class="btn btn--accent site-nav__shop"
       >
         Etsy shop
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-          <path d="M3 11L11 3M11 3H5M11 3V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 14 14"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M3 11L11 3M11 3H5M11 3V9"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
         </svg>
       </a>
     </div>
@@ -51,34 +75,68 @@ const isActive = (href: string) =>
     position: sticky;
     top: 0;
     z-index: var(--z-nav);
-    background: var(--bg);
-    border-bottom: 1px solid transparent;
-    transition: background-color var(--dur-base) var(--ease-out-quart),
-      backdrop-filter var(--dur-base) var(--ease-out-quart),
-      border-color var(--dur-base) var(--ease-out-quart);
+    padding: 0 var(--container-pad);
+    pointer-events: none;
+    transition: padding 320ms var(--ease-out-quart);
   }
 
-  .site-nav.is-scrolled {
-    background: rgba(253, 250, 244, 0.82);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    border-bottom-color: var(--border);
+  .site-nav > * {
+    pointer-events: auto;
   }
 
-  .site-nav__inner {
+  /* The "shell" is the visible nav surface. Default = full-width bar. */
+  .site-nav__shell {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    height: 84px;
-    gap: var(--space-4);
+    height: 72px;
+    background: var(--bg);
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 0;
+    transition:
+      height 320ms var(--ease-out-quart),
+      max-width 320ms var(--ease-out-quart),
+      padding 320ms var(--ease-out-quart),
+      background-color 280ms var(--ease-out-quart),
+      border-color 280ms var(--ease-out-quart),
+      border-radius 320ms var(--ease-out-quart),
+      box-shadow 280ms var(--ease-out-quart),
+      backdrop-filter 280ms var(--ease-out-quart);
   }
 
+  /* Scrolled past threshold: collapse into a centered floating pill */
+  .site-nav.is-scrolled {
+    padding-top: 12px;
+  }
+
+  .site-nav.is-scrolled .site-nav__shell {
+    height: 54px;
+    max-width: 760px;
+    padding: 0 8px 0 16px;
+    background: rgba(250, 245, 236, 0.85);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-color: var(--border);
+    border-radius: 999px;
+    box-shadow: 0 12px 32px rgba(16, 33, 59, 0.08);
+  }
+
+  /* ---- Brand ---- */
   .site-nav__brand {
     position: relative;
     display: inline-block;
     height: 48px;
-    width: 140px;            /* full-logo width — keeps layout stable */
-    transition: width 320ms var(--ease-out-quart);
+    width: 140px;
+    transition: width 320ms var(--ease-out-quart),
+      height 320ms var(--ease-out-quart);
+  }
+
+  .site-nav.is-scrolled .site-nav__brand {
+    width: 36px;
+    height: 36px;
   }
 
   .site-nav__logo {
@@ -98,19 +156,14 @@ const isActive = (href: string) =>
   }
 
   .site-nav__logo--mark {
-    height: 40px;
-    width: 40px;
+    height: 36px;
+    width: 36px;
     opacity: 0;
     pointer-events: none;
   }
 
-  /* When scrolled past the threshold: shrink container to favicon width,
-     fade out the wordmark, fade in the small mark. */
-  .site-nav.is-scrolled .site-nav__brand {
-    width: 40px;
-  }
-
   .site-nav.is-scrolled .site-nav__logo--full {
+    height: 36px;
     opacity: 0;
   }
 
@@ -118,10 +171,15 @@ const isActive = (href: string) =>
     opacity: 1;
   }
 
+  /* ---- Links ---- */
   .site-nav__links {
     display: flex;
     align-items: center;
     gap: var(--space-6);
+  }
+
+  .site-nav.is-scrolled .site-nav__links {
+    gap: var(--space-5);
   }
 
   .site-nav__link {
@@ -157,6 +215,7 @@ const isActive = (href: string) =>
     transform: translate(-50%, 0) scale(1);
   }
 
+  /* ---- Actions ---- */
   .site-nav__actions {
     display: flex;
     justify-content: flex-end;
@@ -167,31 +226,71 @@ const isActive = (href: string) =>
   .site-nav__shop {
     padding: 10px 18px;
     font-size: 13px;
+    transition: padding 280ms var(--ease-out-quart),
+      font-size 280ms var(--ease-out-quart);
   }
 
+  .site-nav.is-scrolled .site-nav__shop {
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+
+  /* ---- Mobile ---- */
   @media (max-width: 720px) {
+    .site-nav {
+      padding: 0 16px;
+    }
+
+    .site-nav__shell {
+      grid-template-columns: 1fr auto;
+      height: 64px;
+    }
+
     .site-nav__links {
       display: none;
     }
-    .site-nav__inner {
-      grid-template-columns: 1fr auto;
-    }
+
     .site-nav__brand {
       height: 38px;
       width: 112px;
     }
+
     .site-nav__logo--full {
       height: 38px;
     }
+
     .site-nav__logo--mark {
       height: 32px;
       width: 32px;
     }
-    .site-nav.is-scrolled .site-nav__brand {
-      width: 32px;
+
+    .site-nav.is-scrolled {
+      padding-top: 8px;
     }
+
+    .site-nav.is-scrolled .site-nav__shell {
+      height: 48px;
+      padding: 0 6px 0 12px;
+      max-width: 100%;
+    }
+
+    .site-nav.is-scrolled .site-nav__brand {
+      width: 30px;
+      height: 30px;
+    }
+
+    .site-nav.is-scrolled .site-nav__logo--mark {
+      height: 30px;
+      width: 30px;
+    }
+
     .site-nav__shop {
       padding: 9px 14px;
+    }
+
+    .site-nav.is-scrolled .site-nav__shop {
+      padding: 7px 12px;
+      font-size: 12px;
     }
   }
 </style>
