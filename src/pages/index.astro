@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteNav from '../components/nav/SiteNav.astro';
 import HeroWordCycle from '../components/home/HeroWordCycle.astro';
-import CategoryGrid from '../components/home/CategoryGrid.astro';
+import CategoryShowcase from '../components/home/CategoryShowcase.astro';
 import FeaturedGrid from '../components/home/FeaturedGrid.astro';
 import HowItWorks from '../components/home/HowItWorks.astro';
 import Newsletter from '../components/home/Newsletter.astro';
@@ -24,7 +24,7 @@ const featured = all
   <SiteNav />
   <main>
     <HeroWordCycle />
-    <CategoryGrid />
+    <CategoryShowcase />
     <FeaturedGrid templates={featured} />
     <HowItWorks />
     <Newsletter />

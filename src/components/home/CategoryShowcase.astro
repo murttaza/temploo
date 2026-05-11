@@ -1,0 +1,545 @@
+---
+import { getCollection } from 'astro:content';
+import { CATEGORIES, CATEGORY_LABELS } from '../../content.config';
+
+// Group available templates by category
+const all = await getCollection(
+  'templates',
+  ({ data }) => data.status === 'available'
+);
+const byCategory = Object.fromEntries(
+  CATEGORIES.map((c) => [c, all.filter((t) => t.data.category === c)])
+) as Record<string, typeof all>;
+
+// Per-category headline + short label for the preview panel
+const TAGLINE: Record<string, string> = {
+  dental: "Templates that make dental clinics look like they have a brand team.",
+  beauty: "Salon-ready templates — menus, posters, posts, and price lists.",
+  aesthetics: "Refined templates for studios that already look the part.",
+  doctors: "Clear, calm patient materials for any doctor's practice.",
+  cancer: "Warm, hopeful templates for oncology teams and patient care.",
+  legal: "Authoritative templates for law firms, paralegals, and notaries.",
+  restaurants: "Menus, social posts, and signage that sell the dish.",
+  students: "Note systems, planners, and study aids that actually get used.",
+  teachers: "Lesson plans, worksheets, and classroom decor — all editable.",
+  wedding: "Invitations, programs, and signage for the big day.",
+};
+
+const SHORT_LABEL: Record<string, string> = {
+  dental: 'Dental',
+  beauty: 'Beauty',
+  aesthetics: 'Aesthetics',
+  doctors: 'Doctors',
+  cancer: 'Cancer',
+  legal: 'Legal',
+  restaurants: 'Restaurants',
+  students: 'Students',
+  teachers: 'Teachers',
+  wedding: 'Wedding',
+};
+
+// Inline line-art icons (per brand: line-based, 1.75–2px stroke, soft corners).
+const ICONS: Record<string, string> = {
+  dental: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4C5.5 4 4 5.5 4 8c0 3 1 5 1.5 8 .3 1.7 1 2.5 2 2.5s1.4-.8 1.7-2.5l.6-3c.1-.5.6-.9 1.2-.9s1.1.4 1.2.9l.6 3c.3 1.7 1 2.5 2 2.5s1.7-.8 2-2.5c.5-3 1.5-5 1.5-8 0-2.5-1.5-4-3.5-4-1 0-2 .4-2.6 1-.6.6-1.6.6-2.2 0C9.5 4.4 8.5 4 7.5 4z"/></svg>`,
+  beauty: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="6" rx="1.5"/><path d="M10 9v3h4V9"/><rect x="9.5" y="12" width="5" height="9" rx="1.5"/></svg>`,
+  aesthetics: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/><path d="M19 14l.7 2.3L22 17l-2.3.7L19 20l-.7-2.3L16 17l2.3-.7z"/></svg>`,
+  doctors: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v6a4 4 0 008 0V3"/><path d="M5 3h2M11 3h2"/><path d="M9 13v2a4 4 0 004 4 4 4 0 004-4v-2"/><circle cx="17" cy="11" r="2"/></svg>`,
+  cancer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21l3-7 3 7-3-2z"/><path d="M12 14L8 6c-.5-1 0-3 2-3s3 1 2 3l-2 5"/><path d="M12 14l4-8c.5-1 0-3-2-3s-3 1-2 3l2 5"/></svg>`,
+  legal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M5 6l7-2 7 2"/><path d="M2 12l3-6 3 6c-.5 1.5-2 2-3 2s-2.5-.5-3-2zM16 12l3-6 3 6c-.5 1.5-2 2-3 2s-2.5-.5-3-2z"/></svg>`,
+  restaurants: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 002 2v8M5 3v6M9 3v6"/><path d="M16 3c-2 0-3 2-3 4s1 4 3 4v10"/></svg>`,
+  students: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4a1 1 0 011-1h11a2 2 0 012 2v15a1 1 0 01-1 1H7a2 2 0 01-2-2V4z"/><path d="M5 18a2 2 0 012-2h11M9 7h6M9 11h4"/></svg>`,
+  teachers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c0-2-1.5-3-3-3-1.5 0-2.5 1-2.5 2.5C6.5 7 7 8 8 9c-2 .5-4 2-4 5 0 4 3.5 7 8 7s8-3 8-7c0-3-2-4.5-4-5 1-1 1.5-2 1.5-3.5C17.5 4 16.5 3 15 3c-1.5 0-3 1-3 3z"/><path d="M13 4c.5-.5 1-1.5 1-2"/></svg>`,
+  wedding: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="6"/><path d="M9 4l3 4 3-4M9 4h6"/></svg>`,
+};
+
+// Featured template per category (the one shown in the right preview frame)
+const FEATURED: Record<string, (typeof all)[number] | undefined> = Object.fromEntries(
+  CATEGORIES.map((c) => {
+    const cands = byCategory[c];
+    const featured = cands.find((t) => t.data.featured) ?? cands[0];
+    return [c, featured];
+  })
+) as Record<string, (typeof all)[number] | undefined>;
+---
+
+<section class="showcase section" aria-labelledby="showcase-title" data-showcase data-category="dental">
+  <div class="container">
+    <header class="showcase__head" data-reveal>
+      <span class="badge text-secondary">Browse</span>
+      <h2 class="h2 h2--italic" id="showcase-title">Every industry. One place.</h2>
+      <p class="body-lg showcase__sub">
+        Pick your category, see what's inside.
+      </p>
+    </header>
+
+    <div class="showcase__tabs" role="tablist" aria-label="Template categories">
+      {
+        CATEGORIES.map((cat, i) => (
+          <button
+            type="button"
+            role="tab"
+            class:list={['showcase__tab', i === 0 && 'is-active']}
+            data-tab={cat}
+            data-category={cat}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            aria-controls={`pane-${cat}`}
+            id={`tab-${cat}`}
+          >
+            <span class="showcase__tab-icon" aria-hidden="true" set:html={ICONS[cat]} />
+            <span class="showcase__tab-label">{SHORT_LABEL[cat]}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="showcase__panes">
+      {
+        CATEGORIES.map((cat, i) => {
+          const templates = byCategory[cat];
+          const featured = FEATURED[cat];
+          const isActive = i === 0;
+          return (
+            <div
+              class:list={['showcase__pane', isActive && 'is-active']}
+              data-pane={cat}
+              data-category={cat}
+              role="tabpanel"
+              id={`pane-${cat}`}
+              aria-labelledby={`tab-${cat}`}
+              hidden={!isActive}
+            >
+              <div class="showcase__copy">
+                <h3 class="showcase__title">{TAGLINE[cat]}</h3>
+
+                {templates.length > 0 ? (
+                  <ul class="showcase__list">
+                    {templates.slice(0, 5).map((t) => {
+                      const slug = t.id.split('/').pop()?.replace(/\.md$/, '') ?? '';
+                      return (
+                        <li>
+                          <a href={`/templates/${cat}/${slug}`} class="showcase__list-link">
+                            <span class="showcase__list-arrow" aria-hidden="true">›</span>
+                            <span class="showcase__list-body">
+                              <span class="showcase__list-name">{t.data.title}</span>
+                              <span class="showcase__list-desc">
+                                {t.data.format.toUpperCase()}
+                                {t.data.page_count ? ` · ${t.data.page_count} pages` : ''}
+                                {t.data.price !== undefined ? ` · $${t.data.price}` : ''}
+                              </span>
+                            </span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p class="showcase__empty">
+                    Templates dropping soon. <a href={`/templates/${cat}`}>Get notified →</a>
+                  </p>
+                )}
+
+                {templates.length > 0 && (
+                  <a href={`/templates/${cat}`} class="showcase__cta">
+                    View all {SHORT_LABEL[cat]} templates →
+                  </a>
+                )}
+              </div>
+
+              <div class="showcase__preview">
+                <div class="showcase__frame">
+                  {featured ? (
+                    <div class="showcase__doc">
+                      <img
+                        src={featured.data.thumbnail}
+                        alt={featured.data.title}
+                        loading="lazy"
+                        width="600"
+                        height="450"
+                      />
+                      <span class="showcase__doc-tag">${featured.data.price}</span>
+                    </div>
+                  ) : (
+                    <div class="showcase__placeholder">
+                      <svg viewBox="0 0 64 80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10 6h36l8 8v54a4 4 0 01-4 4H10a4 4 0 01-4-4V10a4 4 0 014-4z"/>
+                        <path d="M46 6v8a2 2 0 002 2h6"/>
+                        <path d="M16 32h32M16 40h32M16 48h20"/>
+                      </svg>
+                      <span class="showcase__placeholder-label">Coming soon</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .showcase__head {
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto var(--space-7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .showcase__sub {
+    max-width: 480px;
+  }
+
+  /* ---- Tab strip ---- */
+  .showcase__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: 8px;
+    margin: 0 auto var(--space-7);
+    width: max-content;
+    max-width: 100%;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .showcase__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: background-color var(--dur-fast) var(--ease-out-quart),
+      color var(--dur-fast) var(--ease-out-quart);
+    cursor: pointer;
+    white-space: nowrap;
+    border: none;
+    background: transparent;
+  }
+
+  .showcase__tab:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--cat-current) 8%, transparent);
+  }
+
+  .showcase__tab.is-active {
+    background: color-mix(in srgb, var(--cat-current) 18%, transparent);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .showcase__tab-icon {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    color: var(--cat-current);
+  }
+
+  .showcase__tab-icon :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .showcase__tab.is-active .showcase__tab-icon {
+    color: var(--cat-current);
+  }
+
+  /* ---- Pane (copy + preview) ---- */
+  .showcase__panes {
+    position: relative;
+  }
+
+  .showcase__pane {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: var(--space-7);
+    align-items: stretch;
+    opacity: 0;
+    transition: opacity 220ms var(--ease-out-quart);
+  }
+
+  .showcase__pane.is-active {
+    opacity: 1;
+  }
+
+  .showcase__pane[hidden] {
+    display: none;
+  }
+
+  .showcase__copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-block: var(--space-3);
+  }
+
+  .showcase__title {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 2.6vw, 32px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    max-width: 440px;
+  }
+
+  .showcase__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .showcase__list-link {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 14px;
+    padding: 4px 0;
+    color: var(--text);
+    transition: color var(--dur-fast) var(--ease-out-quart),
+      transform var(--dur-fast) var(--ease-out-quart);
+  }
+
+  .showcase__list-link:hover {
+    color: var(--cat-current);
+    transform: translateX(4px);
+  }
+
+  .showcase__list-arrow {
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1;
+    color: var(--cat-current);
+    margin-top: 2px;
+    transition: transform var(--dur-fast) var(--ease-out-quart);
+  }
+
+  .showcase__list-link:hover .showcase__list-arrow {
+    transform: translateX(2px);
+  }
+
+  .showcase__list-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .showcase__list-name {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 16px;
+    color: inherit;
+  }
+
+  .showcase__list-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+  }
+
+  .showcase__cta {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    margin-top: var(--space-2);
+    padding: 12px 20px;
+    border-radius: var(--radius-pill);
+    background: var(--text);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 500;
+    transition: transform var(--dur-fast) var(--ease-out-quart),
+      box-shadow var(--dur-fast) var(--ease-out-quart);
+  }
+
+  .showcase__cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 33, 59, 0.2);
+  }
+
+  .showcase__empty {
+    color: var(--text-secondary);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .showcase__empty a {
+    color: var(--cat-current);
+    font-weight: 500;
+    border-bottom: 1px solid color-mix(in srgb, var(--cat-current) 50%, transparent);
+  }
+
+  /* ---- Preview frame ---- */
+  .showcase__preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .showcase__frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: var(--cat-current);
+    border-radius: 28px;
+    padding: clamp(32px, 5%, 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: background-color var(--dur-base) var(--ease-out-quart);
+  }
+
+  /* Subtle texture overlay on the frame */
+  .showcase__frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+    background-size: 20px 20px;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .showcase__doc {
+    position: relative;
+    width: 76%;
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(16, 33, 59, 0.18);
+    transform: rotate(-2deg);
+    transition: transform var(--dur-base) var(--ease-spring);
+  }
+
+  .showcase__pane:hover .showcase__doc {
+    transform: rotate(-1deg) translateY(-4px);
+  }
+
+  .showcase__doc img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .showcase__doc-tag {
+    position: absolute;
+    top: -12px;
+    right: -14px;
+    background: var(--text);
+    color: var(--bg);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 6px 16px rgba(16, 33, 59, 0.25);
+    transform: rotate(6deg);
+  }
+
+  .showcase__placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--bg);
+    opacity: 0.78;
+  }
+
+  .showcase__placeholder svg {
+    width: 88px;
+    height: 110px;
+  }
+
+  .showcase__placeholder-label {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 900px) {
+    .showcase__pane {
+      grid-template-columns: 1fr;
+    }
+
+    .showcase__preview {
+      order: -1;
+    }
+
+    .showcase__frame {
+      max-width: 480px;
+      margin-inline: auto;
+    }
+
+    .showcase__tabs {
+      max-width: 100%;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .showcase__tabs::-webkit-scrollbar {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  function bindShowcase() {
+    const sections = document.querySelectorAll<HTMLElement>('[data-showcase]');
+    sections.forEach((section) => {
+      const tabs = section.querySelectorAll<HTMLButtonElement>('[data-tab]');
+      const panes = section.querySelectorAll<HTMLElement>('[data-pane]');
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const cat = tab.dataset.tab;
+          if (!cat) return;
+
+          // Update tab state
+          tabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle('is-active', active);
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+
+          // Update pane state
+          panes.forEach((p) => {
+            const active = p.dataset.pane === cat;
+            p.classList.toggle('is-active', active);
+            if (active) {
+              p.removeAttribute('hidden');
+            } else {
+              p.setAttribute('hidden', '');
+            }
+          });
+
+          // Update outer wrapper data-category so --cat-current cascades to
+          // the tab strip, the active arrow, the preview frame, etc.
+          section.dataset.category = cat;
+        });
+      });
+    });
+  }
+
+  bindShowcase();
+  document.addEventListener('astro:after-swap', bindShowcase);
+</script>
