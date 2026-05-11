@@ -22,12 +22,14 @@
     -webkit-text-size-adjust: 100%;
     -moz-tab-size: 4;
     tab-size: 4;
-    overflow-x: hidden;
+    /* overflow-x: clip avoids the overflow scrolling context that
+       overflow: hidden creates, which would break position: sticky. */
+    overflow-x: clip;
   }
 
   body {
     min-height: 100svh;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   img,

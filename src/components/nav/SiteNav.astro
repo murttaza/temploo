@@ -7,7 +7,21 @@ const isActive = (href: string) =>
 <header class="site-nav" data-nav>
   <div class="container site-nav__inner">
     <a href="/" class="site-nav__brand" aria-label="Temploo home">
-      <img src="/logo.png" alt="Temploo" class="site-nav__logo" width="200" height="70" />
+      <img
+        src="/logo.png"
+        alt="Temploo"
+        class="site-nav__logo site-nav__logo--full"
+        width="200"
+        height="70"
+      />
+      <img
+        src="/favicon.svg"
+        alt=""
+        aria-hidden="true"
+        class="site-nav__logo site-nav__logo--mark"
+        width="48"
+        height="48"
+      />
     </a>
 
     <nav class="site-nav__links" aria-label="Primary">
@@ -60,16 +74,48 @@ const isActive = (href: string) =>
   }
 
   .site-nav__brand {
-    display: inline-flex;
-    align-items: center;
-    line-height: 1;
+    position: relative;
+    display: inline-block;
+    height: 48px;
+    width: 140px;            /* full-logo width — keeps layout stable */
+    transition: width 320ms var(--ease-out-quart);
   }
 
   .site-nav__logo {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
     display: block;
+    object-fit: contain;
+    transition: opacity 240ms var(--ease-out-quart);
+  }
+
+  .site-nav__logo--full {
     height: 48px;
     width: auto;
-    object-fit: contain;
+    opacity: 1;
+  }
+
+  .site-nav__logo--mark {
+    height: 40px;
+    width: 40px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* When scrolled past the threshold: shrink container to favicon width,
+     fade out the wordmark, fade in the small mark. */
+  .site-nav.is-scrolled .site-nav__brand {
+    width: 40px;
+  }
+
+  .site-nav.is-scrolled .site-nav__logo--full {
+    opacity: 0;
+  }
+
+  .site-nav.is-scrolled .site-nav__logo--mark {
+    opacity: 1;
   }
 
   .site-nav__links {
@@ -130,8 +176,19 @@ const isActive = (href: string) =>
     .site-nav__inner {
       grid-template-columns: 1fr auto;
     }
-    .site-nav__logo {
+    .site-nav__brand {
       height: 38px;
+      width: 112px;
+    }
+    .site-nav__logo--full {
+      height: 38px;
+    }
+    .site-nav__logo--mark {
+      height: 32px;
+      width: 32px;
+    }
+    .site-nav.is-scrolled .site-nav__brand {
+      width: 32px;
     }
     .site-nav__shop {
       padding: 9px 14px;
