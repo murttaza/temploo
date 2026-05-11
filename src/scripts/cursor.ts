@@ -37,20 +37,17 @@ export function initCursor() {
     document.body.appendChild(cursor);
   }
 
-  let mouseX = window.innerWidth / 2;
-  let mouseY = window.innerHeight / 2;
-  let cursorX = mouseX;
-  let cursorY = mouseY;
-
+  // Direct, no-lag tracking: every mousemove writes the position to the
+  // transform synchronously. Browsers coalesce mousemove to the display
+  // refresh rate so this is cheap and feels native.
   const onMove = (e: MouseEvent) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    cursor?.classList.add('tp-cursor--visible');
+    cursor!.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+    if (!cursor!.classList.contains('tp-cursor--visible')) {
+      cursor!.classList.add('tp-cursor--visible');
+    }
   };
 
-  const onLeave = () => {
-    cursor?.classList.remove('tp-cursor--visible');
-  };
+  const onLeave = () => cursor?.classList.remove('tp-cursor--visible');
 
   const interactiveSelector =
     'a, button, [role="button"], .template-card, .category-card, .showcase__tab, .showcase__list-link, input, textarea, label[for], select';
@@ -72,20 +69,10 @@ export function initCursor() {
   const onDown = () => cursor?.classList.add('tp-cursor--press');
   const onUp = () => cursor?.classList.remove('tp-cursor--press');
 
-  const tick = () => {
-    cursorX += (mouseX - cursorX) * 0.22;
-    cursorY += (mouseY - cursorY) * 0.22;
-    if (cursor) {
-      cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
-    }
-    requestAnimationFrame(tick);
-  };
-
   document.addEventListener('mousemove', onMove, { passive: true });
   document.addEventListener('mouseleave', onLeave);
   document.addEventListener('mouseover', onOver, true);
   document.addEventListener('mouseout', onOut, true);
   document.addEventListener('mousedown', onDown);
   document.addEventListener('mouseup', onUp);
-  tick();
 }
